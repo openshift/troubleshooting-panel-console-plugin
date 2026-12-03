@@ -33,12 +33,17 @@ declare global {
       byOUIAID(selector: string): Chainable<Element>;
       byClass(selector: string): Chainable<Element>;
       bySemanticElement(element: string, text?: string): Chainable<JQuery<HTMLElement>>;
-      byAriaLabel(label: string, options?: Partial<Loggable & Timeoutable & Withinable & Shadow>): Chainable<JQuery<HTMLElement>>;
-      byPFRole(role: string, options?: Partial<Loggable & Timeoutable & Withinable & Shadow>): Chainable<JQuery<HTMLElement>>;
+      byAriaLabel(
+        label: string,
+        options?: Partial<Loggable & Timeoutable & Withinable & Shadow>,
+      ): Chainable<JQuery<HTMLElement>>;
+      byPFRole(
+        role: string,
+        options?: Partial<Loggable & Timeoutable & Withinable & Shadow>,
+      ): Chainable<JQuery<HTMLElement>>;
     }
   }
 }
-
 
 /**
  * Selects elements by data-test attribute.
@@ -82,7 +87,7 @@ Cypress.Commands.add(
  * @returns {Cypress.Chainable<JQuery<HTMLElement>>} The matched button element(s)
  */
 Cypress.Commands.add('byButtonText', (selector: string) => {
-  return cy.get('button[type="button"]').contains(`${selector}`);
+  return cy.get('button[type="button"]').contains(new RegExp(`^${selector}$`, 'i'));
 });
 
 /**
@@ -144,7 +149,9 @@ Cypress.Commands.add('byTestOperandLink', (selector: string) => {
  * @param {string} selector - The data-ouia-component-id prefix to match
  * @returns {Cypress.Chainable<Element>} The matched element(s)
  */
-Cypress.Commands.add('byOUIAID', (selector: string) => cy.get(`[data-ouia-component-id^="${selector}"]`));
+Cypress.Commands.add('byOUIAID', (selector: string) =>
+  cy.get(`[data-ouia-component-id^="${selector}"]`),
+);
 
 /**
  * Selects elements by exact class name match.
@@ -176,7 +183,7 @@ Cypress.Commands.add(
   'byAriaLabel',
   (label: string, options?: Partial<Loggable & Timeoutable & Withinable & Shadow>) => {
     return cy.get(`[aria-label="${label}"]`, options);
-  }
+  },
 );
 
 /**
@@ -189,5 +196,5 @@ Cypress.Commands.add(
   'byPFRole',
   (role: string, options?: Partial<Loggable & Timeoutable & Withinable & Shadow>) => {
     return cy.get(`[role="${role}"]`, options);
-  }
+  },
 );
