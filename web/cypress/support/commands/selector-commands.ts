@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-namespace */
 import Loggable = Cypress.Loggable;
 import Timeoutable = Cypress.Timeoutable;
 import Withinable = Cypress.Withinable;
@@ -11,7 +12,7 @@ declare global {
       byTestID(
         selector: string,
         options?: Partial<Loggable & Timeoutable & Withinable & Shadow>,
-      ): Chainable<Element>;
+      ): Chainable<JQuery<HTMLElement>>;
       byTestActionID(selector: string): Chainable<JQuery<HTMLElement>>;
       byLegacyTestID(
         selector: string,
@@ -30,16 +31,27 @@ declare global {
       ): Chainable<JQuery<HTMLElement>>;
       byTestSectionHeading(selector: string): Chainable<JQuery<HTMLElement>>;
       byTestOperandLink(selector: string): Chainable<JQuery<HTMLElement>>;
-      byOUIAID(selector: string): Chainable<Element>;
-      byClass(selector: string): Chainable<Element>;
+      byOUIAID(selector: string): Chainable<JQuery<HTMLElement>>;
+      byClass(selector: string): Chainable<JQuery<HTMLElement>>;
       bySemanticElement(element: string, text?: string): Chainable<JQuery<HTMLElement>>;
-      byAriaLabel(label: string, options?: Partial<Loggable & Timeoutable & Withinable & Shadow>): Chainable<JQuery<HTMLElement>>;
-      byPFRole(role: string, options?: Partial<Loggable & Timeoutable & Withinable & Shadow>): Chainable<JQuery<HTMLElement>>;
+      byAriaLabel(
+        label: string,
+        options?: Partial<Loggable & Timeoutable & Withinable & Shadow>,
+      ): Chainable<JQuery<HTMLElement>>;
+      byPFRole(
+        role: string,
+        options?: Partial<Loggable & Timeoutable & Withinable & Shadow>,
+      ): Chainable<JQuery<HTMLElement>>;
     }
   }
 }
 
-
+/**
+ * Selects elements by data-test attribute.
+ * @param {string} selector - The data-test value to select
+ * @param {Object} options - Optional Cypress query options
+ * @returns {Cypress.Chainable<JQuery<HTMLElement>>} The matched element(s)
+ */
 Cypress.Commands.add(
   'byTestID',
   (selector: string, options?: Partial<Loggable & Timeoutable & Withinable & Shadow>) => {
@@ -60,7 +72,7 @@ Cypress.Commands.add(
 );
 
 Cypress.Commands.add('byButtonText', (selector: string) => {
-  return cy.get('button[type="button"]').contains(`${selector}`);
+  return cy.get('button[type="button"]').contains(new RegExp(`^${selector}$`, 'i'));
 });
 
 Cypress.Commands.add('byDataID', (selector: string) => {
@@ -90,7 +102,14 @@ Cypress.Commands.add('byTestOperandLink', (selector: string) => {
   cy.get(`[data-test-operand-link="${selector}"]`);
 });
 
-Cypress.Commands.add('byOUIAID', (selector: string) => cy.get(`[data-ouia-component-id^="${selector}"]`));
+/**
+ * Selects elements by OUIA (Open UI Automation) component ID using starts-with matching.
+ * @param {string} selector - The data-ouia-component-id prefix to match
+ * @returns {Cypress.Chainable<JQuery<HTMLElement>>} The matched element(s)
+ */
+Cypress.Commands.add('byOUIAID', (selector: string) =>
+  cy.get(`[data-ouia-component-id^="${selector}"]`),
+);
 
 Cypress.Commands.add('byClass', (selector: string) => cy.get(`[class="${selector}"]`));
 
@@ -105,12 +124,12 @@ Cypress.Commands.add(
   'byAriaLabel',
   (label: string, options?: Partial<Loggable & Timeoutable & Withinable & Shadow>) => {
     return cy.get(`[aria-label="${label}"]`, options);
-  }
+  },
 );
 
 Cypress.Commands.add(
   'byPFRole',
   (role: string, options?: Partial<Loggable & Timeoutable & Withinable & Shadow>) => {
     return cy.get(`[role="${role}"]`, options);
-  }
+  },
 );
